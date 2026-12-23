@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "autoemeraldah",
+  "version": "${version}",
+  "name": "AutoEmeraldAH",
+  "description": "Client-side automation helper for emerald sword crafting and auction listing.",
+  "authors": ["libro2302-commits"],
+  "environment": "client",
+  "entrypoints": { "client": ["ru.autoemeraldah.AutoEmeraldAH"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
