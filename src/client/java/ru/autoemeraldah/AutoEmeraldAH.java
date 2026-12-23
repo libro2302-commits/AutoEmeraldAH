@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
@@ -26,6 +27,7 @@ public final class AutoEmeraldAH implements ClientModInitializer {
     private static boolean listingPlaced;
     private static boolean confirmClicked;
     private static int lastContainerId = -1;
+    private static int cursorSourceSlot = -1;
 
     @Override
     public void onInitializeClient() {
@@ -116,9 +118,12 @@ public final class AutoEmeraldAH implements ClientModInitializer {
 
     private static void placeOne(net.minecraft.client.Minecraft client, AbstractContainerMenu menu, int source, int target) {
         if (menu.getCarried().isEmpty()) {
+            cursorSourceSlot = source;
             click(client, menu, source, 0, ClickType.PICKUP);
         } else {
             click(client, menu, target, 1, ClickType.PICKUP);
+            if (cursorSourceSlot >= 0) click(client, menu, cursorSourceSlot, 0, ClickType.PICKUP);
+            cursorSourceSlot = -1;
         }
     }
 
@@ -132,8 +137,18 @@ public final class AutoEmeraldAH implements ClientModInitializer {
     private static void handleAuction(net.minecraft.client.Minecraft client, AbstractContainerMenu menu) {
         if (!listingPlaced) {
             int containerSlots = Math.max(0, menu.slots.size() - 36);
+            int swordSlot = -1;
+            for (int i = containerSlots; i < menu.slots.size(); i++) {
+                if (isSword(menu.getSlot(i).getItem())) { swordSlot = i; break; }
+            }
+            if (swordSlot < 0) {
+                message(client, "Меч не найден в инвентаре");
+                enabled = false;
+                return;
+            }
             for (int i = 0; i < containerSlots; i++) {
                 if (menu.getSlot(i).getItem().isEmpty()) {
+                    click(client, menu, swordSlot, 0, ClickType.PICKUP);
                     click(client, menu, i, 0, ClickType.PICKUP);
                     listingPlaced = true;
                     waitTicks = 0;
@@ -171,8 +186,12 @@ public final class AutoEmeraldAH implements ClientModInitializer {
     }
 
     private static boolean hasSword(java.util.List<ItemStack> items) {
-        for (ItemStack stack : items) if (stack.is(Items.DIAMOND_SWORD)) return true;
+        for (ItemStack stack : items) if (isSword(stack)) return true;
         return false;
+    }
+
+    private static boolean isSword(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() instanceof SwordItem;
     }
 
     private static void click(net.minecraft.client.Minecraft client, AbstractContainerMenu menu,
