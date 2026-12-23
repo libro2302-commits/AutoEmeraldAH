@@ -27,7 +27,6 @@ public final class AutoEmeraldAH implements ClientModInitializer {
     private static boolean listingPlaced;
     private static boolean confirmClicked;
     private static int lastContainerId = -1;
-    private static int cursorSourceSlot = -1;
 
     @Override
     public void onInitializeClient() {
@@ -117,14 +116,9 @@ public final class AutoEmeraldAH implements ClientModInitializer {
     }
 
     private static void placeOne(net.minecraft.client.Minecraft client, AbstractContainerMenu menu, int source, int target) {
-        if (menu.getCarried().isEmpty()) {
-            cursorSourceSlot = source;
-            click(client, menu, source, 0, ClickType.PICKUP);
-        } else {
-            click(client, menu, target, 1, ClickType.PICKUP);
-            if (cursorSourceSlot >= 0) click(client, menu, cursorSourceSlot, 0, ClickType.PICKUP);
-            cursorSourceSlot = -1;
-        }
+        click(client, menu, source, 0, ClickType.PICKUP);
+        click(client, menu, target, 1, ClickType.PICKUP);
+        click(client, menu, source, 0, ClickType.PICKUP);
     }
 
     private static int findPlayerItem(AbstractContainerMenu menu, net.minecraft.world.item.Item item) {
