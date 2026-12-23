@@ -13,7 +13,6 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
@@ -187,7 +186,9 @@ public final class AutoEmeraldAH implements ClientModInitializer {
     }
 
     private static boolean isSword(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() instanceof SwordItem;
+        if (stack.isEmpty()) return false;
+        String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
+        return name.contains("sword") || name.contains("меч") || name.contains("blade");
     }
 
     private static void click(net.minecraft.client.Minecraft client, AbstractContainerMenu menu,
