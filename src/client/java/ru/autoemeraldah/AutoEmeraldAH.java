@@ -72,7 +72,7 @@ public final class AutoEmeraldAH implements ClientModInitializer {
             }
 
             // The player opens the chest and crafting table; the mod handles their contents.
-            if (!sellCommandSent && hasSword(client.player.getInventory().items)) {
+            if (!sellCommandSent && hasSword(client.player.getInventory())) {
                 client.player.connection.sendCommand("ah sellgui 15000");
                 sellCommandSent = true;
                 waitTicks = 0;
@@ -179,8 +179,10 @@ public final class AutoEmeraldAH implements ClientModInitializer {
                 || title.contains("sell") || title.contains("ah");
     }
 
-    private static boolean hasSword(java.util.List<ItemStack> items) {
-        for (ItemStack stack : items) if (isSword(stack)) return true;
+    private static boolean hasSword(net.minecraft.world.entity.player.Inventory inventory) {
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (isSword(inventory.getItem(i))) return true;
+        }
         return false;
     }
 
