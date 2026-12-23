@@ -26,6 +26,7 @@ public final class AutoEmeraldAH implements ClientModInitializer {
     private static boolean listingPlaced;
     private static boolean confirmClicked;
     private static int lastContainerId = -1;
+    private static boolean guiDebugShown;
 
     @Override
     public void onInitializeClient() {
@@ -41,6 +42,7 @@ public final class AutoEmeraldAH implements ClientModInitializer {
                 listingPlaced = false;
                 confirmClicked = false;
                 lastContainerId = -1;
+                guiDebugShown = false;
                 message(client, enabled ? "ВКЛЮЧЕН" : "ВЫКЛЮЧЕН");
             }
             if (!enabled || client.player == null || client.gameMode == null) return;
@@ -54,6 +56,14 @@ public final class AutoEmeraldAH implements ClientModInitializer {
                 confirmClicked = false;
             }
             if (client.screen instanceof AbstractContainerScreen<?> screen) {
+                if (sellCommandSent && !guiDebugShown) {
+                    guiDebugShown = true;
+                    int swords = 0;
+                    for (int i = 0; i < client.player.getInventory().getContainerSize(); i++) {
+                        if (isSword(client.player.getInventory().getItem(i))) swords++;
+                    }
+                    client.player.displayClientMessage(Component.literal("[AutoEmeraldAH DEBUG] screen=" + client.screen.getClass().getSimpleName() + ", menu=" + menu.getClass().getSimpleName() + ", slots=" + menu.slots.size() + ", swords=" + swords), false);
+                }
                 String title = screen.getTitle().getString().toLowerCase(Locale.ROOT);
                 if (menu instanceof ChestMenu) {
                     collectMaterials(client, menu);
@@ -69,6 +79,10 @@ public final class AutoEmeraldAH implements ClientModInitializer {
                 return;
             }
 
+            if (sellCommandSent && client.screen != null && !guiDebugShown) {
+                guiDebugShown = true;
+                client.player.displayClientMessage(Component.literal("[AutoEmeraldAH DEBUG] screen=" + client.screen.getClass().getSimpleName() + ", menu=" + menu.getClass().getSimpleName() + ", slots=" + menu.slots.size()), false);
+            }
             // The player opens the chest and crafting table; the mod handles their contents.
             if (!sellCommandSent && hasSword(client.player.getInventory())) {
                 client.player.connection.sendCommand("ah sellgui 15000");
