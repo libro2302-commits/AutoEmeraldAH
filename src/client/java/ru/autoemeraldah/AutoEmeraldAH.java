@@ -63,10 +63,9 @@ public final class AutoEmeraldAH implements ClientModInitializer {
                     craftSword(client, menu);
                     return;
                 }
-                if (isAuctionTitle(title)) {
-                    handleAuction(client, menu);
-                    return;
-                }
+                // Any other opened container is treated as the sell GUI.
+                // QUICK_MOVE is the equivalent of holding Shift and clicking the sword.
+                handleAuction(client, menu);
                 return;
             }
 
@@ -141,8 +140,7 @@ public final class AutoEmeraldAH implements ClientModInitializer {
             }
             for (int i = 0; i < containerSlots; i++) {
                 if (menu.getSlot(i).getItem().isEmpty()) {
-                    click(client, menu, swordSlot, 0, ClickType.PICKUP);
-                    click(client, menu, i, 0, ClickType.PICKUP);
+                    click(client, menu, swordSlot, 0, ClickType.QUICK_MOVE);
                     listingPlaced = true;
                     waitTicks = 0;
                     return;
@@ -171,11 +169,6 @@ public final class AutoEmeraldAH implements ClientModInitializer {
             waitTicks = 0;
             message(client, "Готов к следующему мечу");
         }
-    }
-
-    private static boolean isAuctionTitle(String title) {
-        return title.contains("аукц") || title.contains("продаж") || title.contains("auction")
-                || title.contains("sell") || title.contains("ah");
     }
 
     private static boolean hasSword(net.minecraft.world.entity.player.Inventory inventory) {
