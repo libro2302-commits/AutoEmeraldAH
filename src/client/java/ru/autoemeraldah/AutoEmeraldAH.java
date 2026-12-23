@@ -4,9 +4,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class AutoEmeraldAH implements ClientModInitializer {
@@ -18,7 +17,7 @@ public final class AutoEmeraldAH implements ClientModInitializer {
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.autoemeraldah.toggle",
                 GLFW.GLFW_KEY_F6,
-                new KeyMapping.Category(ResourceLocation.fromNamespaceAndPath("autoemeraldah", "main"))
+                new KeyMapping.Category(Identifier.fromNamespaceAndPath("autoemeraldah", "main"))
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
